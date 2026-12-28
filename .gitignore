@@ -1,0 +1,7 @@
+__pycache__/
+appsrc/build/
+appsrc/classes/
+appsrc/dex/
+appsrc/gen/
+work/sign/
+*.tmp
