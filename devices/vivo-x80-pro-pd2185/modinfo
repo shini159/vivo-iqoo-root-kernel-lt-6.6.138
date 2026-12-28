@@ -1,0 +1,2 @@
+#!/system/bin/sh
+echo "vermagic: 5.10-android12-5.10 SMP preempt mod_unload modversions vivo aarch64"

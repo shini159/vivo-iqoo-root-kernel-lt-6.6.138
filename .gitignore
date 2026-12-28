@@ -1,7 +1,7 @@
 __pycache__/
-appsrc/build/
-appsrc/classes/
-appsrc/dex/
-appsrc/gen/
-work/sign/
+devices/iqoo-neo10-pro-plus-pd2463/appsrc/build/
+devices/iqoo-neo10-pro-plus-pd2463/appsrc/classes/
+devices/iqoo-neo10-pro-plus-pd2463/appsrc/dex/
+devices/iqoo-neo10-pro-plus-pd2463/appsrc/gen/
+devices/iqoo-neo10-pro-plus-pd2463/work/sign/
 *.tmp
