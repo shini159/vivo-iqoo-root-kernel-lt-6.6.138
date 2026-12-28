@@ -68,8 +68,19 @@ adb shell "cat /proc/modules | grep kernelsu"
   内核 `6.6.89-android15-8-g1f71897ac249-abogki467805059-4k`，设备型号 iQOO Neo10 Pro+。
 - `cat /proc/modules` → `kernelsu 192512 1 - Live 0x0000000000000000 (O)`。
 - SELinux：Enforcing（KernelSU 加载后恢复强制模式）。
-- 已在 KernelSU 设置里打开「ADB Root」验证 root shell：adbd 以 root 重启后手机会弹一次「允许 USB 调试吗？」，
-  勾选「一律允许」并点允许，之后 `adb shell id` 为 uid=0。
+- **ADB Root 在 vivo 生产版无效**：KernelSU 设置里打开「ADB Root」后 `adb root` 仍报
+  `adbd cannot run as root in production builds`，`adb shell id` 保持 uid=2000（此前版本 README 写的
+  “ADB Root 可拿 root shell”不成立，已修正）。root 只对 allowlist 里的 uid 生效。
+
+## 越狱模式下 App 怎么拿 root（allowlist）
+
+- 系统里没有 `/system/bin/su`；App 调 `su` 走内核 sucompat hook，**按 uid 查 `/data/adb/ksu/.allowlist`**，
+  命中才给 root（`uid=0`，`context=u:r:ksu:s0`）；没授权直接 EACCES，不弹窗。
+- 重装 App 后 appId 会变（实测 10394 → 10397），白名单记录里的 `curr_uid` 还是旧值 → App 拿不到 root，
+  但管理器「超级用户」仍显示 ROOT（显示的是记录里的旧 UID，开关关/开不会刷新 uid）。
+- 修复：改 `.allowlist` 里对应记录偏移 `260` 的 `curr_uid`（记录 784 字节，第 i 条在 `8 + i*784`），
+  重启 → 重跑 DirtyFrag → 生效。
+- 完整格式与排查见仓库根 [`docs/kernelsu-jailbreak-allowlist.md`](../../docs/kernelsu-jailbreak-allowlist.md)。
 
 ## 重新构建
 

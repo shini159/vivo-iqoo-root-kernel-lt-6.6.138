@@ -51,6 +51,8 @@ adb shell uname -r                                   # 6.6.x 期望 < 6.6.138
 .
 ├── README.md                          # 本文件
 ├── LICENSE                            # DirtyFrag 上游 GPL-2.0-only
+├── docs/
+│   └── kernelsu-jailbreak-allowlist.md # 越狱模式 su/allowlist 授权、重装 App 后 uid 变化的坑
 └── devices/
     ├── vivo-x80-pro-pd2185/
     │   ├── README.md                  # 该机型详细说明
@@ -76,6 +78,17 @@ adb shell uname -r                                   # 6.6.x 期望 < 6.6.138
 3. 打开 DirtyFrag → Root 管理器选 **KernelSU（me.weishu.kernelsu）** → 点「开始提权」→ 变「确认提权」再点一次 → 等 5~10 秒。
 4. 验证：KernelSU 主页显示 **工作中 [越狱模式]**；`adb shell "cat /proc/modules | grep kernelsu"` 出现 `kernelsu ... Live`。
 5. 重启后 root 消失，重跑第 3 步即可（无需重装、无需重推文件）。
+
+## 越狱模式下的 root 授权（su / allowlist）
+
+越狱模式（LKM late-load）下系统里没有 `/system/bin/su`，`su` 走内核 sucompat hook，
+**按 uid 匹配 `/data/adb/ksu/.allowlist`** 才放行；没授权的 App 调 `su` 直接 EACCES（不弹窗）。
+重装 App 后 appId 会变（实测 10394 → 10397），白名单里 `curr_uid` 还是旧值就会拿不到 root ——
+管理器里仍显示 ROOT，但内核匹配不上。改法：改 `.allowlist` 里该记录偏移 `260` 的 `curr_uid`
+（记录 784 字节，第 i 条在 `8 + i*784`），重启后重跑 DirtyFrag 才生效。
+
+细节（记录字段偏移表、ADB Root 在 vivo 生产版无效、DirtyFrag 行为）见
+[`docs/kernelsu-jailbreak-allowlist.md`](docs/kernelsu-jailbreak-allowlist.md)。
 
 ## 适配新机型 checklist
 
